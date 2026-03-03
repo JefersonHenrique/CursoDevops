@@ -1,73 +1,133 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# 🚀 Ambiente Docker Multi-Container
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Este projeto configura um ambiente com **Node.js** e **MySQL** utilizando Docker e Docker Compose.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## 🧱 Estrutura
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+* **api-rocket** → aplicação Node.js
+* **mysql** → banco de dados MySQL
+* **primeira-network** → rede customizada isolada
+* **db** → volume persistente do banco
 
-## Installation
+---
+
+## ⚙️ Passos de Configuração
+
+### 1. Criar o arquivo `.env`
 
 ```bash
-$ yarn install
+MYSQL_ROOT_PASSWORD=root
+MYSQL_DATABASE=rocketseat-db
+MYSQL_USER=admin
+MYSQL_PASSWORD=root
 ```
 
-## Running the app
+### 2. Build e execução dos containers
 
 ```bash
-# development
-$ yarn run start
-
-# watch mode
-$ yarn run start:dev
-
-# production mode
-$ yarn run start:prod
+docker-compose up -d --build
 ```
 
-## Test
+### 3. Verificar status
 
 ```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
+docker-compose ps
 ```
 
-## Support
+### 4. Testar conexão entre containers
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+docker exec -it api-rocket ping mysql
+```
 
-## Stay in touch
+---
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## 🧩 Variáveis de Ambiente
 
-## License
+A aplicação usa as variáveis configuradas no arquivo `.env`:
 
-Nest is [MIT licensed](LICENSE).
+* `DB_HOST` → host do banco (mysql)
+* `DB_PORT` → porta (3306)
+* `DB_NAME` → nome do banco
+* `DB_USER` → usuário
+* `DB_PASS` → senha
+
+---
+
+## 💾 Persistência de Dados
+
+O volume `db` garante que os dados do MySQL sejam preservados mesmo que o container seja removido:
+
+```yaml
+volumes:
+  db:
+```
+
+---
+
+## 🔐 Segurança
+
+* O **usuário root** não é usado diretamente pela aplicação.
+* Um **usuário dedicado (`admin`)** foi criado com permissões limitadas.
+* Senhas e variáveis sensíveis são gerenciadas via `.env` (não versionado no Git).
+
+---
+
+## 🧰 Comandos Úteis
+
+* **Parar containers:**
+
+  ```bash
+  docker-compose down
+  ```
+* **Remover tudo (inclusive volumes):**
+
+  ```bash
+  docker-compose down -v
+  ```
+* **Ver logs:**
+
+  ```bash
+  docker-compose logs -f
+  ```
+
+---
+
+## 🧪 Testando a API com curl
+
+Depois que os containers estiverem em execução, você pode testar a aplicação com o comando `curl`.
+
+### Exemplo 1: Verificar se a API está rodando
+
+```bash
+curl http://localhost:3001
+```
+
+### Exemplo 2: Enviar uma requisição POST (caso sua API aceite criação de dados)
+
+```bash
+curl -X POST http://localhost:3001/users \
+  -H "Content-Type: application/json" \
+  -d '{"name": "João Silva", "email": "joao@example.com"}'
+```
+
+### Exemplo 3: Buscar dados (GET)
+
+```bash
+curl http://localhost:3001/users
+```
+
+> Substitua os endpoints conforme as rotas disponíveis na sua API.
+
+---
+
+## ✅ Resultado Esperado
+
+* Ambiente **multi-container funcional** (API + Banco)
+* Dados persistentes via **volumes**
+* Configurações seguras com **variáveis de ambiente**
+* Rede isolada e comunicação entre containers
+* API testada com sucesso via **curl**
+
